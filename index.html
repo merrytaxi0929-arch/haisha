@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配車表</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+body{margin:0;font:17px/1.6 sans-serif;text-align:center;padding:40px 20px;color:#222;background:#fff}
+img{width:120px;height:120px;border-radius:26px}
+a.btn{display:block;margin:24px auto;max-width:320px;padding:16px;border-radius:12px;background:#1565c0;color:#fff;font-weight:bold;text-decoration:none;font-size:19px}
+p{max-width:420px;margin:12px auto}
+</style>
+<script>
+// 配車表の入口。?r=admin / hanabata / ayase / driver
+var APP = 'https://script.google.com/macros/s/AKfycbzHtyJSa5U4c8P0rFD_FWc0zc9YQg3IQiDbIZmTn-fePSyFLF9cL9wfRw9h8SllLVT3/exec';
+var NAMES = { admin: '配車表 管理', hanabata: '配車表 花畑', ayase: '配車表 綾瀬', driver: '配車表' };
+var q = new URLSearchParams(location.search);
+var role = NAMES[q.get('r')] ? q.get('r') : 'driver';
+var target = APP + '?role=' + role;
+document.title = NAMES[role];
+if (q.get('go') === '1') {
+  // ホーム画面のアイコンから開いたとき：すぐ配車表へ
+  location.replace(target);
+} else {
+  // ふつうに開いたとき：この画面のまま。ホーム画面に追加すると、次からはすぐ配車表が開く
+  q.set('r', role); q.set('go', '1');
+  history.replaceState(null, '', location.pathname + '?' + q.toString());
+}
+</script>
+</head>
+<body>
+<img src="icon.png" alt="">
+<h2 id="t">配車表</h2>
+<p>このページを<b>ホーム画面に追加</b>してください。<br>（下の共有ボタン □↑ →「ホーム画面に追加」）</p>
+<p>追加したアイコンを押すと、配車表がすぐ開きます。</p>
+<a class="btn" id="go" href="#">配車表をひらく</a>
+<script>
+document.getElementById('t').textContent = NAMES[role];
+document.getElementById('go').href = target;
+</script>
+</body>
+</html>
