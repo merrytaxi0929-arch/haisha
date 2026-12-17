@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>配車表</title>
+<title>リールス配車表</title>
+<meta name="apple-mobile-web-app-title" content="リールス配車表">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
@@ -15,7 +16,7 @@ p{max-width:420px;margin:12px auto}
 <script>
 // 配車表の入口。?r=admin / hanabata / ayase / driver
 var APP = 'https://script.google.com/macros/s/AKfycbzHtyJSa5U4c8P0rFD_FWc0zc9YQg3IQiDbIZmTn-fePSyFLF9cL9wfRw9h8SllLVT3/exec';
-var NAMES = { admin: '配車表 管理', hanabata: '配車表 花畑', ayase: '配車表 綾瀬', driver: '配車表' };
+var NAMES = { admin: 'リールス配車表', hanabata: 'リールス配車表', ayase: 'リールス配車表', driver: 'リールス配車表' };
 var q = new URLSearchParams(location.search);
 var role = NAMES[q.get('r')] ? q.get('r') : 'driver';
 var target = APP + '?role=' + role;
@@ -32,7 +33,7 @@ if (q.get('go') === '1') {
 </head>
 <body>
 <img src="icon.png" alt="">
-<h2 id="t">配車表</h2>
+<h2 id="t">リールス配車表</h2>
 <p>このページを<b>ホーム画面に追加</b>してください。<br>（下の共有ボタン □↑ →「ホーム画面に追加」）</p>
 <p>追加したアイコンを押すと、配車表がすぐ開きます。</p>
 <a class="btn" id="go" href="#">配車表をひらく</a>
