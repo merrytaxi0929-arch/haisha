@@ -8,38 +8,84 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
-body{margin:0;font:17px/1.6 sans-serif;text-align:center;padding:40px 20px;color:#222;background:#fff}
-img{width:120px;height:120px;border-radius:26px}
-a.btn{display:block;margin:24px auto;max-width:320px;padding:16px;border-radius:12px;background:#1565c0;color:#fff;font-weight:bold;text-decoration:none;font-size:19px}
-p{max-width:420px;margin:12px auto}
+body{margin:0;font:17px/1.6 sans-serif;text-align:center;padding:30px 18px;color:#222;background:#fff}
+img{width:110px;height:110px;border-radius:24px}
+a.btn{display:block;margin:20px auto;max-width:320px;padding:16px;border-radius:12px;background:#1565c0;color:#fff;font-weight:bold;text-decoration:none;font-size:19px}
+.box{max-width:420px;margin:14px auto;text-align:left;background:#f5f7fa;border-radius:12px;padding:12px 16px}
+.box h3{margin:0 0 6px;font-size:17px}
+.box ol{margin:0;padding-left:1.3em}
+.warn{max-width:420px;margin:14px auto;text-align:left;background:#fff3e0;border-radius:12px;padding:12px 16px;color:#a24a00;font-weight:bold}
 </style>
 <script>
-// 配車表の入口。?r=admin / hanabata / ayase / driver
+// リールス配車表の入口。?r=admin / hanabata / ayase / driver
 var APP = 'https://script.google.com/macros/s/AKfycbzHtyJSa5U4c8P0rFD_FWc0zc9YQg3IQiDbIZmTn-fePSyFLF9cL9wfRw9h8SllLVT3/exec';
-var NAMES = { admin: 'リールス配車表', hanabata: 'リールス配車表', ayase: 'リールス配車表', driver: 'リールス配車表' };
+var ROLES = { admin: 1, hanabata: 1, ayase: 1, driver: 1 };
 var q = new URLSearchParams(location.search);
-var role = NAMES[q.get('r')] ? q.get('r') : 'driver';
-var target = APP + '?role=' + role;
-document.title = NAMES[role];
-if (q.get('go') === '1') {
+var role = ROLES[q.get('r')] ? q.get('r') : 'driver';
+var ua = navigator.userAgent;
+var isLine = /\bLine\//i.test(ua);
+var isAndroid = /Android/i.test(ua);
+
+// このスマホの鍵：配車表が「文字の大きさ・暗証番号・ログイン」をこのスマホ用に覚えておくための目印（32桁の英数字）
+function devKey() {
+  var k = '';
+  try { k = localStorage.getItem('haishaDev') || ''; } catch (e) {}
+  if (!/^[0-9a-f]{32}$/.test(k)) {
+    var a = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    k = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    try { localStorage.setItem('haishaDev', k); } catch (e) {}
+  }
+  return k;
+}
+var target = APP + '?role=' + role + '&dev=' + devKey();
+
+if (isLine && q.get('openExternalBrowser') !== '1') {
+  // LINEの中で開いたとき：ホーム画面に追加できないので、Safari / Chrome で開き直す
+  q.set('openExternalBrowser', '1');
+  location.replace(location.pathname + '?' + q.toString());
+} else if (q.get('go') === '1') {
   // ホーム画面のアイコンから開いたとき：すぐ配車表へ
   location.replace(target);
 } else {
   // ふつうに開いたとき：この画面のまま。ホーム画面に追加すると、次からはすぐ配車表が開く
-  q.set('r', role); q.set('go', '1');
+  q.delete('openExternalBrowser'); q.set('r', role); q.set('go', '1');
   history.replaceState(null, '', location.pathname + '?' + q.toString());
 }
 </script>
 </head>
 <body>
 <img src="icon.png" alt="">
-<h2 id="t">リールス配車表</h2>
-<p>このページを<b>ホーム画面に追加</b>してください。<br>（下の共有ボタン □↑ →「ホーム画面に追加」）</p>
-<p>追加したアイコンを押すと、配車表がすぐ開きます。</p>
+<h2>リールス配車表</h2>
+<p>このページを<b>ホーム画面に追加</b>してください。<br>次からはアイコンを押すだけで配車表が開きます。</p>
+
+<div class="warn" id="lineBox" style="display:none;">LINEの中では追加できません。<br>右上（または右下）の「︙」や共有マークから<br>「ブラウザで開く」「Safariで開く」を押してください。</div>
+
+<div class="box" id="iosBox">
+<h3>📱 iPhone</h3>
+<ol>
+<li>画面下のまん中の <b>共有ボタン</b>（□に↑のマーク）を押す</li>
+<li>下にスクロールして <b>「ホーム画面に追加」</b></li>
+<li>「Webアプリとして開く」が出たら <b>オフ</b> にする</li>
+<li>右上の <b>「追加」</b></li>
+</ol>
+</div>
+
+<div class="box" id="andBox">
+<h3>🤖 Android</h3>
+<ol>
+<li>右上の <b>「︙」</b>（点が縦に3つ）を押す</li>
+<li><b>「ホーム画面に追加」</b>（「インストール」と出たらそれ）を押す</li>
+<li><b>「追加」</b>を押す</li>
+</ol>
+</div>
+
 <a class="btn" id="go" href="#">配車表をひらく</a>
 <script>
-document.getElementById('t').textContent = NAMES[role];
 document.getElementById('go').href = target;
+if (isLine) document.getElementById('lineBox').style.display = 'block';
+// 自分の機種の説明を上に出す
+if (isAndroid) document.getElementById('andBox').parentNode.insertBefore(document.getElementById('andBox'), document.getElementById('iosBox'));
 </script>
 </body>
 </html>
